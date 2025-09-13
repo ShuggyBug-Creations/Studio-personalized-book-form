@@ -1,0 +1,623 @@
+<!-- Version: V1.0.0 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Personalized Book — Order Form</title>
+  <style>
+    :root {
+      --accent: #DC6605; /* Valerie's orange */
+      --bg: #DC6605;      /* page background is orange */
+      --card: #ffffff;    /* card background */
+      --ink: #222222;     /* main text */
+      --muted: #555555;   /* secondary text */
+      --line: #e6e6e6;    /* borders */
+      --hintbg: #ffffff;  /* banner background (white) */
+      --hintbd: #DC6605;  /* banner border (orange) */
+      --warnbg: #fdecea;  /* error background */
+      --warnbd: #f5b5ae;  /* error border */
+      --warnfg: #a82820;  /* error text */
+      --ok: #0f7b4d;      /* success text */
+    }
+
+    html, body {
+      height: 100%; background: var(--bg); color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    }
+    * { box-sizing: border-box; }
+    a { color: var(--accent); }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 128px; }
+    header { display: grid; gap: 8px; margin-bottom: 16px; color: #fff; }
+    header h1 { margin: 0; font-size: clamp(24px, 2.5vw, 36px); letter-spacing: 0.2px; }
+    .tagline { color: #fff; }
+
+    .banner {
+      background: var(--hintbg);
+      border: 1px solid var(--hintbd);
+      padding: 12px 14px; border-radius: 14px; margin: 8px 0 18px;
+    }
+    .banner strong { color: var(--accent); }
+
+    form { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 900px) { .grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+
+    section.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    section.card h2 { margin: 0 0 8px; font-size: 18px; letter-spacing: 0.2px; color: var(--accent); }
+    section.card h3 { margin: 8px 0 6px; font-size: 15px; color: var(--muted); font-weight: 600; }
+
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="number"], input[type="email"], select, textarea {
+      width: 100%; background: #ffffff; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .row { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    @media (min-width: 700px) { .row.cols-3 { grid-template-columns: 1fr 1fr 1fr; } .row.cols-2 { grid-template-columns: 1fr 1fr; } }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+      padding: 8px 10px; border-radius: 999px; background: #ffffff; font-size: 13px; color: var(--ink);
+    }
+    .pill input { margin: 0; }
+
+    .guidelines {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    }
+
+    .divider { height: 1px; background: var(--line); margin: 10px 0; }
+
+    /* Inline, compact order summary (replaces floating summary) */
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+      font-size: 13px;
+      margin: 8px 0 8px;
+    }
+    .summary .line { display: flex; justify-content: space-between; align-items: center; }
+
+    .btn { appearance: none; border: none; background: var(--accent); color: white; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn.secondary { background: #fff; color: var(--accent); border: 2px solid var(--accent); }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }
+
+    @media (min-width: 960px) {
+      .layout { display: grid; grid-template-columns: 2.2fr 1fr; gap: 16px; }
+      /* Match the banner width to the left column without moving it */
+      .banner { width: calc((100% - 16px) * 2.2 / 3.2); }
+    }
+
+    .price { font-size: 16px; font-weight: 800; }
+    .warn { color: var(--warnfg); font-weight: 700; background: var(--warnbg); border: 1px solid var(--warnbd); padding: 6px 8px; border-radius: 8px; }
+    .ok { color: var(--ok); font-weight: 700; }
+
+    .character { border:1px dashed var(--line); border-radius:12px; padding:12px; margin-top:8px; background:#fff; }
+    .character h4 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+    .remove { font-size: 12px; color: #8a8a8a; cursor: pointer; text-decoration: underline; }
+
+    .tos { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Studio Personalized Book — Order Form</h1>
+      <p class="tagline">Create a one-of-a-kind story—customized for your child.</p>
+    </header>
+
+    <div class="banner" role="note">
+      <strong>Delivery Information:</strong> Digital only (for now). You’ll get a private flipbook link (active for <strong>up to</strong> 1 year) and a downloadable PDF. Upon delivery, you own all rights to your book. Printed copies are coming soon.
+    </div>
+
+    <div class="layout">
+      <form id="orderForm">
+        <!-- Buyer & Delivery -->
+        <section class="card" aria-labelledby="buyer-info-h">
+          <h2 id="buyer-info-h">Buyer & Delivery</h2>
+          <div class="row cols-2">
+            <div>
+              <label for="buyerName">Buyer full name</label>
+              <input id="buyerName" name="buyerName" type="text" required />
+            </div>
+            <div>
+              <label for="buyerEmail">Email for delivery</label>
+              <input id="buyerEmail" name="buyerEmail" type="email" required />
+            </div>
+          </div>
+          <div class="row cols-2">
+            <div>
+              <label for="ref">How did you hear about us? (optional)</label>
+              <input id="ref" name="ref" type="text" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Required (All Books) -->
+        <section class="card" aria-labelledby="core-h">
+          <h2 id="core-h">Required (All Books)</h2>
+          <div class="row cols-3">
+            <div>
+              <label for="childName">Child’s Name to be used in book</label>
+              <input id="childName" name="childName" type="text" required />
+            </div>
+            <div>
+              <label for="childAge">Age (or age to appear)</label>
+              <input id="childAge" name="childAge" type="number" min="0" max="18" required />
+            </div>
+            <div>
+              <label for="childGender">Gender</label>
+              <select id="childGender" name="childGender" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row cols-3">
+            <div>
+              <label for="pages">Number of Pages</label>
+              <input id="pages" name="pages" type="number" min="4" max="25" value="10" required />
+              <p class="hint" id="pagesHint">Basic: up to 10 • Studio/Premium: up to 25</p>
+            </div>
+            <div>
+              <label for="layout">Layout</label>
+              <select id="layout" name="layout" required>
+                <option value="Landscape 16:9">Landscape 16:9</option>
+                <option value="Portrait 1:1">Portrait 1:1</option>
+                <option value="Novel 4:5">Novel 4:5</option>
+              </select>
+            </div>
+            <div>
+              <label for="tone">Tone of the Story</label>
+              <select id="tone" name="tone" required>
+                <option>Magical & Dreamy</option>
+                <option>Epic Adventure</option>
+                <option>Heartwarming & Emotional</option>
+                <option>Cinematic & Powerful</option>
+                <option>Funny & Light</option>
+                <option>Other (custom)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="style">Story Style / Genre</label>
+            <select id="style" name="style" required>
+              <option>Fiction</option>
+              <option>Non-Fiction</option>
+              <option>Moral</option>
+              <option>Mystery</option>
+              <option>Fantasy</option>
+              <option>Comic</option>
+              <option>Fairy Tale</option>
+              <option>Biography</option>
+              <option>Poetry</option>
+              <option>Science Fiction</option>
+            </select>
+            <p class="hint">At Basic, the program writes the story from these essentials. You may optionally add a topic below.</p>
+          </div>
+
+          <div>
+            <label for="freeTopic">Optional Topic / Theme (no extra cost)</label>
+            <input id="freeTopic" name="freeTopic" type="text" placeholder="e.g., dinosaurs, space, kindness at school" />
+          </div>
+
+          <!-- File upload removed; instructions kept for email attachment -->
+          <div>
+            <label>Child’s Photo (attach via email)</label>
+            <p class="hint">You will attach the photo(s) to the confirmation email after clicking “Send via Email.”</p>
+            <div class="guidelines" aria-live="polite">
+              <strong>Photo Guidelines (required)</strong>
+              <p class="hint"><strong>Best:</strong> child standing against a blank wall or door; full face visible, in focus, well-lit; single child only; no face-obscuring hats/paint.</p>
+              <p class="hint"><strong>Can be used but lower quality:</strong> bike/playground shots; busy backgrounds; slight motion blur.</p>
+              <p class="hint warn"><strong>Cannot be used:</strong> group photos; dark/grainy/filtered images; sunglasses, masks, or anything covering the face.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Select Tier (moved below Required) -->
+        <section class="card" aria-labelledby="tier-h">
+          <h2 id="tier-h">Select Tier</h2>
+          <div class="grid cols-2">
+            <label class="pill"><input type="radio" name="tier" value="basic" required> Basic — $5</label>
+            <label class="pill"><input type="radio" name="tier" value="studio"> Studio — $10</label>
+            <label class="pill"><input type="radio" name="tier" value="premium"> Premium Book — $20</label>
+          </div>
+          <p class="hint">Studio includes Basic. Premium Book includes Studio and the $5 Personalization Package. Multi-character add-on is available only with Premium Book.</p>
+        </section>
+
+        <!-- Studio Details (shown for Studio & Premium) -->
+        <section class="card" id="studioSection" hidden aria-labelledby="studio-h">
+          <h2 id="studio-h">Studio Details</h2>
+          <div class="row cols-2">
+            <div>
+              <label for="bookTitle">Book Title (optional)</label>
+              <input id="bookTitle" name="bookTitle" type="text" />
+            </div>
+            <div>
+              <label for="childDesc">Child Description</label>
+              <textarea id="childDesc" name="childDesc" placeholder="A few sentences about personality, favorites, milestones, quirks…"></textarea>
+              <div class="guidelines" style="margin-top:8px;">
+                <strong>How to write a great child description</strong>
+                <ul class="hint">
+                  <li>Personality: curious, brave, silly, thoughtful…</li>
+                  <li>Favorite activities: drawing, soccer, reading…</li>
+                  <li>Learning/proud of: riding a bike, spelling name…</li>
+                  <li>Fun quirk/catchphrase</li>
+                  <li>Favorite toy or pet</li>
+                </ul>
+                <p class="hint"><em>Example:</em> “Liam is a silly, adventurous 6-year-old who loves dinosaurs, drawing, and playing with his dog Max. He just learned to ride a bike and always says ‘Zoom zoom!’”</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- $5 Personalization Package (optional at Studio; included at Premium) -->
+        <section class="card" aria-labelledby="pkg-h">
+          <h2 id="pkg-h">$5 Personalization Package</h2>
+          <div id="packageToggleWrap">
+            <label class="pill"><input type="checkbox" id="packageOn"> Add the Personalization Package — $5</label>
+            <p class="hint" id="packageHint">Choose as many options as you like. Included automatically with Premium Book <strong>and above</strong>.</p>
+          </div>
+
+          <div id="packageFields" hidden>
+            <h3>Story Enhancements</h3>
+            <div class="row cols-2">
+              <div>
+                <label for="famNames">Family member names (names only; no likeness)</label>
+                <input id="famNames" name="famNames" type="text" placeholder="e.g., Mom Aisha, Dad Joel, sister Maya" />
+              </div>
+              <div>
+                <label for="favColor">Favorite color</label>
+                <input id="favColor" name="favColor" type="text" />
+              </div>
+              <div>
+                <label for="favHobbies">Favorite hobbies/interests</label>
+                <input id="favHobbies" name="favHobbies" type="text" placeholder="soccer, drawing, animals…" />
+              </div>
+              <div>
+                <label for="favFoods">Favorite foods/treats</label>
+                <input id="favFoods" name="favFoods" type="text" />
+              </div>
+              <div>
+                <label for="pet">Pet’s name/type</label>
+                <input id="pet" name="pet" type="text" placeholder="e.g., Max the golden retriever" />
+              </div>
+              <div>
+                <label for="favPlace">Favorite place (general)</label>
+                <input id="favPlace" name="favPlace" type="text" placeholder="the zoo, the beach, the park" />
+              </div>
+              <div>
+                <label for="achievements">Achievements/quirks</label>
+                <input id="achievements" name="achievements" type="text" placeholder="learned to ride a bike; ‘Zoom zoom!’" />
+              </div>
+              <div>
+                <label for="otherDetail">Another special detail</label>
+                <input id="otherDetail" name="otherDetail" type="text" />
+              </div>
+              <div>
+                <label for="specialDate">Special date to include (optional)</label>
+                <input id="specialDate" name="specialDate" type="text" placeholder="e.g., 10/15 Birthday" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Back Cover Personalization (choose any)</h3>
+            <div class="grid">
+              <label class="pill"><input type="checkbox" id="backSummary"> Story Summary</label>
+              <label class="pill"><input type="checkbox" id="backPhoto"> Child’s Photo (same photo; optional props/backgrounds)</label>
+              <label class="pill"><input type="checkbox" id="backMessage"> Personal Message from parent/purchaser</label>
+            </div>
+            <div id="backMessageWrap" class="row" hidden>
+              <div>
+                <label for="message">Your message (if selected)</label>
+                <textarea id="message" name="message" placeholder="A short dedication or note of love/encouragement…"></textarea>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Safeguards</h3>
+            <label for="avoid">Please list anything we should avoid (phobias, sensitivities, family rules)</label>
+            <textarea id="avoid" name="avoid" placeholder="e.g., no spiders, no scary themes, avoid birthday parties"></textarea>
+          </div>
+        </section>
+
+        <!-- Premium Book Info (shown only when selected) -->
+        <section class="card" id="approvalInfo" hidden aria-labelledby="appr-h">
+          <h2 id="appr-h">Premium Book Workflow</h2>
+          <ol class="hint">
+            <li>Story Summary approval</li>
+            <li>Draft Story approval + one edit</li>
+            <li>Final Storybook generation</li>
+          </ol>
+        </section>
+
+        <!-- Multi-Character Add-On (Premium only) -->
+        <section class="card" id="charactersSection" hidden aria-labelledby="char-h">
+          <h2 id="char-h">Multi-Character Add-On — +$5 per additional character</h2>
+          <p class="hint">Each additional character requires their <strong>own separate photo</strong> (attach via your outgoing email; no group photos). Same Photo Guidelines apply.</p>
+          <div id="characters"></div>
+          <button type="button" class="btn secondary" id="addChar">+ Add Additional Character</button>
+        </section>
+
+        <!-- Terms & Submit -->
+        <section class="card" aria-labelledby="terms-h">
+          <h2 id="terms-h">Terms & Acknowledgments</h2>
+          <label class="pill"><input type="checkbox" id="ackDigital" required> I understand this is a digital product (no physical book).</label>
+          <label class="pill"><input type="checkbox" id="ackLink" required> I will receive a flipbook link active for up to 1 year and a downloadable PDF.</label>
+          <label class="pill"><input type="checkbox" id="ackRights" required> Upon delivery, I own all rights to my book.</label>
+          <label class="pill"><input type="checkbox" id="ackPhotoPerm" required> I own or have permission to submit the photo(s).</label>
+          <!-- Updated portfolio consent wording -->
+          <label class="pill" style="margin-top:8px;"><input type="checkbox" id="consentMarketing"> I give permission for you to use this book (including its images and text) in your promotional materials and portfolio.</label>
+
+          <!-- INLINE ORDER TOTAL (moved here; compact) -->
+          <div class="summary" aria-live="polite" aria-atomic="true">
+            <div class="line"><div>Tier</div><div id="sumTier">—</div></div>
+            <div class="line"><div>Personalization Package</div><div id="sumPkg">—</div></div>
+            <div class="line"><div>Additional Characters</div><div id="sumChars">0</div></div>
+            <div class="divider"></div>
+            <div class="line"><div>Total</div><div class="price" id="sumTotal">$0</div></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="row cols-2">
+            <button type="button" class="btn secondary" id="preview">Preview Email</button>
+            <button type="button" class="btn" id="sendEmail">Send via Email</button>
+          </div>
+          <p class="hint">After clicking <em>Send via Email</em>, your email app opens with everything filled in. Please <strong>attach your photo(s)</strong> before sending.</p>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    const tierRadios = $$('input[name="tier"]');
+    const pages = $('#pages');
+    const pagesHint = $('#pagesHint');
+    const studioSection = $('#studioSection');
+    const approvalInfo = $('#approvalInfo');
+    const pkgToggle = $('#packageOn');
+    const pkgWrap = $('#packageToggleWrap');
+    const pkgFields = $('#packageFields');
+    const backMessage = $('#backMessage');
+    const backMessageWrap = $('#backMessageWrap');
+    const charactersSection = $('#charactersSection');
+    const characters = $('#characters');
+    const addCharBtn = $('#addChar');
+
+    const sumTier = $('#sumTier');
+    const sumPkg = $('#sumPkg');
+    const sumChars = $('#sumChars');
+    const sumTotal = $('#sumTotal');
+
+    let charCount = 0;
+
+    function updateVisibility() {
+      const tier = (tierRadios.find(r=>r.checked)||{}).value;
+
+      // If no tier chosen yet, show the package toggle by default so the section isn't "empty"
+      if (!tier) {
+        pages.max = 25;
+        studioSection.hidden = true;
+        approvalInfo.hidden = true;
+        charactersSection.hidden = true;
+        pkgWrap.style.display = 'block';
+        pkgFields.hidden = true;
+        recalc();
+        return;
+      }
+
+      // Pages caps
+      if (tier === 'basic') {
+        pages.max = 10; if (+pages.value > 10) pages.value = 10; pagesHint.textContent = 'Basic: up to 10 • Studio/Premium: up to 25';
+      } else {
+        pages.max = 25; if (+pages.value > 25) pages.value = 25; pagesHint.textContent = 'Basic: up to 10 • Studio/Premium: up to 25';
+      }
+
+      // Studio details visibility
+      studioSection.hidden = !(tier === 'studio' || tier === 'premium');
+
+      // Package toggle behavior
+      if (tier === 'premium') {
+        pkgWrap.style.display = 'none';
+        pkgFields.hidden = false; // included automatically
+      } else if (tier === 'studio') {
+        pkgWrap.style.display = 'block';
+        pkgFields.hidden = !pkgToggle.checked;
+      } else { // basic
+        pkgWrap.style.display = 'none';
+        pkgFields.hidden = true;
+      }
+
+      // Premium info & characters section
+      approvalInfo.hidden = tier !== 'premium';
+      charactersSection.hidden = tier !== 'premium';
+
+      recalc();
+    }
+
+    function recalc() {
+      const tier = (tierRadios.find(r=>r.checked)||{}).value;
+      let base = 0;
+      if (tier === 'basic') base = 5;
+      if (tier === 'studio') base = 10;
+      if (tier === 'premium') base = 20;
+
+      let pkg = 0;
+      if (tier === 'premium') pkg = 0; // included
+      if (tier === 'studio' && pkgToggle.checked) pkg = 5;
+
+      const extras = charCount; // $5 each additional character
+      const total = base + pkg + (extras * 5);
+
+      let tierLabel = '—';
+      if (tier === 'basic') tierLabel = 'Basic';
+      if (tier === 'studio') tierLabel = 'Studio';
+      if (tier === 'premium') tierLabel = 'Premium Book';
+
+      sumTier.textContent = tierLabel;
+      sumPkg.textContent = (tier === 'premium') ? 'Included' : ((tier==='studio' && pkgToggle.checked) ? 'Added ($5)' : 'Not added');
+      sumChars.textContent = String(extras);
+      sumTotal.textContent = `$${total}`;
+    }
+
+    // Package message field toggle
+    backMessage.addEventListener('change', ()=>{
+      backMessageWrap.hidden = !backMessage.checked;
+    });
+
+    // Package toggle
+    pkgToggle.addEventListener('change', updateVisibility);
+
+    // Tier listeners
+    tierRadios.forEach(r => r.addEventListener('change', updateVisibility));
+
+    // Characters dynamic blocks
+    addCharBtn.addEventListener('click', () => {
+      charCount++;
+      const i = charCount;
+      const block = document.createElement('div');
+      block.className = 'character';
+      block.dataset.index = i;
+      block.innerHTML = `
+        <h4>Additional Character #${i} <span class="remove" data-remove="${i}">(remove)</span></h4>
+        <div class="row cols-3">
+          <div>
+            <label for="char${i}Name">Name or Nickname</label>
+            <input id="char${i}Name" name="characters[${i}][name]" type="text" required />
+          </div>
+          <div>
+            <label for="char${i}Age">Age (or age to appear)</label>
+            <input id="char${i}Age" name="characters[${i}][age]" type="number" min="0" max="18" required />
+          </div>
+          <div>
+            <label for="char${i}Gender">Gender</label>
+            <select id="char${i}Gender" name="characters[${i}][gender]" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="row cols-2">
+          <div>
+            <label for="char${i}Details">Optional personalization details</label>
+            <input id="char${i}Details" name="characters[${i}][details]" type="text" placeholder="hobbies, pet, favorite color…" />
+          </div>`;
+      characters.appendChild(block);
+      characters.addEventListener('click', (e)=>{
+        const t = e.target;
+        if (t.matches('[data-remove]')) {
+          const idx = t.getAttribute('data-remove');
+          const el = $(`.character[data-index="${idx}"]`);
+          if (el) { el.remove(); charCount--; recalc(); renumber(); }
+        }
+      }, { once: true });
+      recalc();
+    });
+
+    function renumber(){
+      $$('.character').forEach((c,ix)=>{
+        const h4 = c.querySelector('h4');
+        if (h4) h4.firstChild.nodeValue = `Additional Character #${ix+1} `;
+      });
+    }
+
+    // Preview & Email
+    function collectData() {
+      const data = new FormData($('#orderForm'));
+      const tier = (tierRadios.find(r=>r.checked)||{}).value || '';
+      const out = {};
+      data.forEach((v,k)=>{ out[k]=v; });
+      out.tier = tier;
+      out.package = (tier==='premium') ? 'Included' : ($('#packageOn').checked ? 'Added' : 'Not added');
+      out.additionalCharacters = charCount;
+      out.total = $('#sumTotal').textContent.replace('$','');
+      out.backCover = {
+        summary: $('#backSummary').checked,
+        photo: $('#backPhoto').checked,
+        message: $('#backMessage').checked ? $('#message').value : ''
+      };
+      return out;
+    }
+
+    function formatEmailBody(obj){
+      const lines = [];
+      lines.push(`Tier: ${obj.tier === 'premium' ? 'Premium Book' : obj.tier}`);
+      lines.push(`Personalization Package: ${obj.package}`);
+      lines.push(`Additional Characters: ${obj.additionalCharacters}`);
+      lines.push(`Total: $${obj.total}`);
+      lines.push('--- Buyer & Delivery ---');
+      lines.push(`Buyer: ${obj.buyerName}`);
+      lines.push(`Email: ${obj.buyerEmail}`);
+      if (obj.ref) lines.push(`Ref: ${obj.ref}`);
+      lines.push('--- Core Intake ---');
+      lines.push(`Child: ${obj.childName} | Age: ${obj.childAge} | Gender: ${obj.childGender}`);
+      lines.push(`Pages: ${obj.pages} | Layout: ${obj.layout} | Tone: ${obj.tone}`);
+      lines.push(`Style/Genre: ${obj.style}`);
+      if (obj.freeTopic) lines.push(`Topic: ${obj.freeTopic}`);
+      if (!$('#studioSection').hidden){
+        lines.push('--- Studio Details ---');
+        if (obj.bookTitle) lines.push(`Title: ${obj.bookTitle}`);
+        if (obj.childDesc) lines.push(`Child Description: ${obj.childDesc}`);
+      }
+      if (!$('#packageFields').hidden){
+        lines.push('--- Personalization Package ---');
+        if (obj.famNames) lines.push(`Family names: ${obj.famNames}`);
+        if (obj.favColor) lines.push(`Favorite color: ${obj.favColor}`);
+        if (obj.favHobbies) lines.push(`Hobbies/interests: ${obj.favHobbies}`);
+        if (obj.favFoods) lines.push(`Foods/treats: ${obj.favFoods}`);
+        if (obj.pet) lines.push(`Pet: ${obj.pet}`);
+        if (obj.favPlace) lines.push(`Favorite place: ${obj.favPlace}`);
+        if (obj.achievements) lines.push(`Achievements/quirks: ${obj.achievements}`);
+        if (obj.otherDetail) lines.push(`Other detail: ${obj.otherDetail}`);
+        if (obj.specialDate) lines.push(`Special date: ${obj.specialDate}`);
+        lines.push('Back Cover:');
+        lines.push(`  Summary: ${obj.backCover.summary ? 'Yes' : 'No'}`);
+        lines.push(`  Photo: ${obj.backCover.photo ? 'Yes' : 'No'}`);
+        if (obj.backCover.message) lines.push(`  Message: ${obj.backCover.message}`);
+      }
+      if (obj.avoid) lines.push(`Avoid: ${obj.avoid}`);
+      if (obj.additionalCharacters > 0){
+        lines.push('--- Additional Characters ---');
+        $$('.character').forEach((c,ix)=>{
+          const n = c.querySelector(`[name="characters[${ix+1}][name]"]`)?.value || '';
+          const a = c.querySelector(`[name="characters[${ix+1}][age]"]`)?.value || '';
+          const g = c.querySelector(`[name="characters[${ix+1}][gender]"]`)?.value || '';
+          const d = c.querySelector(`[name="characters[${ix+1}][details]"]`)?.value || '';
+          lines.push(`  #${ix+1}: ${n} | Age ${a} | ${g}${d?` | ${d}`:''}`);
+        });
+      }
+      lines.push('\n(Attach photo(s) before sending)');
+      return lines.join('\n');
+    }
+
+    $('#preview').addEventListener('click', ()=>{
+      const obj = collectData();
+      const body = formatEmailBody(obj);
+      const w = window.open('', 'preview', 'width=720,height=640');
+      w.document.write(`<pre style="white-space:pre-wrap;font:14px/1.45 ui-sans-serif,system-ui; padding:16px;">${body.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</pre>`);
+      w.document.close();
+    });
+
+    $('#sendEmail').addEventListener('click', ()=>{
+      if (!confirm('Reminder: You must attach the photo(s) to the email before sending. Continue?')) return;
+      const obj = collectData();
+      const subject = encodeURIComponent(`Personalized Book Order — ${obj.childName} (${obj.tier === 'premium' ? 'Premium Book' : obj.tier})`);
+      const body = encodeURIComponent(formatEmailBody(obj));
+      window.location.href = `mailto:shuggybug@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    updateVisibility();
+  </script>
+</body>
+</html>
